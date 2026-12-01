@@ -61,6 +61,11 @@
 
 namespace {
 
+class TooManyTracksException : public std::runtime_error {
+public:
+  TooManyTracksException() : std::runtime_error("Too many tracks") {}
+};
+
 // Sort tracker hits from smaller to larger radius
 inline bool sort_by_radius(const edm4hep::TrackerHitPlane& hit1, const edm4hep::TrackerHitPlane& hit2) {
   return edm4hep::utils::magnitudeTransverse(hit1.getPosition()) <
@@ -606,7 +611,12 @@ edm4hep::TrackCollection ConformalTracking::operator()(
     debug() << "sortTracks " << parameters.m_sortTracks << endmsg;
     debug() << "tightenStep " << parameters.m_tightenStep << endmsg;
 
-    runStep(kdClusters, nearestNeighbours, conformalTracks, collectionClusters, parameters);
+    try {
+      runStep(kdClusters, nearestNeighbours, conformalTracks, collectionClusters, parameters);
+    } catch (const TooManyTracksException&) {
+      error() << "Too many tracks in step: " << parameters.m_step << " skipping further steps" << endmsg;
+      break;
+    }
 
     info() << "conformalTracks.size() " << conformalTracks.size() << endmsg;
 
@@ -1918,7 +1928,7 @@ UniqueCellularTracks ConformalTracking::createTracksNew(const SCell& seedCell) c
     if (nTracks > m_tooManyTracks) {
       error() << "Too many tracks (" << nTracks << " > " << m_tooManyTracks
               << " are going to be created, tightening parameters" << endmsg;
-      throw std::runtime_error("Too many tracks");
+      throw TooManyTracksException();
     }
     for (size_t itTrack = 0; itTrack < nTracks; itTrack++) {
       // If the track is finished, do nothing
@@ -2445,14 +2455,14 @@ void ConformalTracking::runStep(SharedKDClusters& kdClusters, UKDTree& nearestNe
       try {
         buildNewTracks(conformalTracks, kdClusters, nearestNeighbours, thisParameters, parameters.m_radialSearch,
                        parameters.m_vertexToTracker);
-      } catch (std::runtime_error&) {
-        info() << "caught too many tracks, tightening parameters" << endmsg;
-        caughtException = true;
-        thisParameters.tighten();
-        if (not m_retryTooManyTracks || thisParameters.m_tightenStep > 10) {
+      } catch (const TooManyTracksException&) {
+        if (not m_retryTooManyTracks || thisParameters.m_tightenStep >= 10) {
           error() << "Skipping event" << endmsg;
           throw;
         }
+        info() << "caught too many tracks, tightening parameters" << endmsg;
+        thisParameters.tighten();
+        caughtException = true;
       }
     } while (caughtException);
 
