@@ -39,10 +39,7 @@ parser.add_argument(
 parser.add_argument(
     "--marlin-hit-numbers-total-only",
     action="store_true",
-    help="The Marlin tracks only store the total number of hits of the pattern recognition in the first subdetector "
-    "hit number (as Marlin ConformalTracking), while the Gaudi tracks store the numbers of hits per subdetector as in "
-    "LCIO: instead of comparing them one by one, check that the totals agree and that the numbers of hits in the fit "
-    "match the hits of the Gaudi track",
+    help="Only compare the total number of hits (Marlin ConformalTracking)",
 )
 
 args = parser.parse_args()
