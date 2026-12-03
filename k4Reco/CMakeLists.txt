@@ -109,6 +109,9 @@ if(BUILD_TRACKING)
   list(APPEND libs
        ${KalTest_LIBRARIES}
        ${DDKalTest_LIBRARIES}
+       ${streamlog_LIBRARIES}
+       ROOT::Gpad
+       ROOT::Graf
        GaudiTrkUtils
   )
 endif()
