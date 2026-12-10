@@ -1,3 +1,45 @@
+# v00.06.00
+
+* 2026-12-10 Juan Miguel Carceller ([PR#83](https://github.com/key4hep/k4Reco/pull/83))
+  - Use Catch2 v3 for the BIBUtils C++ unit tests (`testTrackHelix` and `testCopyLinks`) when `BUILD_TESTING` is enabled.
+
+* 2026-12-03 Juan Miguel Carceller ([PR#87](https://github.com/key4hep/k4Reco/pull/87))
+  - Link `k4RecoPlugins` against streamlog, `ROOT::Gpad` and `ROOT::Graf`, which are used by the tracking components but were not linked
+
+* 2026-12-02 Juan Miguel Carceller ([PR#86](https://github.com/key4hep/k4Reco/pull/86))
+  - ConformalTracking: when too many tracks are created in a step, skip the remaining steps and keep the tracks found so far, as in the Marlin version, instead of throwing and stopping the job. Fixes #69
+   - Use a dedicated exception for too many tracks so that other `std::runtime_error`s are not caught
+
+* 2026-12-02 Giovanni Marchiori ([PR#84](https://github.com/key4hep/k4Reco/pull/84))
+  - Store the numbers of hits per subdetector of the pattern recognition and of the fit
+
+* 2026-12-01 Juan Miguel Carceller ([PR#82](https://github.com/key4hep/k4Reco/pull/82))
+  - Preserve distinct tracker hits with colliding ObjectIDs in `TrackerHitHelixFilter` and `SplitCollectionByPolarAngle` without dropping or reweighting truth links.
+
+* 2026-11-30 Giovanni Marchiori ([PR#85](https://github.com/key4hep/k4Reco/pull/85))
+  - ConformalTracking: skip the fit in the inverted direction (`MaxHitInvertedFit`) when the track already has all its hits, since the inverted fit is only kept if it has more hits.
+
+* 2026-11-20 Juan Miguel Carceller ([PR#80](https://github.com/key4hep/k4Reco/pull/80))
+  - Compute the interaction-point track state for inside-out fits with an outside-in refit of the accepted hits. This avoids counting the innermost hits twice and underestimating the d0 and z0 uncertainties.
+
+* 2026-11-18 Juan Miguel Carceller ([PR#78](https://github.com/key4hep/k4Reco/pull/78))
+  - Put file-local helpers (sort comparators, kdtree2 helpers) in unnamed namespaces to give them internal linkage. Make `kdtree2::operator<` `static` instead since it is found by ADL.
+
+* 2026-11-04 Juan Miguel Carceller ([PR#77](https://github.com/key4hep/k4Reco/pull/77))
+  - Initialize GNU install directories before configuring RPATH (no behavior change).
+
+* 2026-10-29 Juan Miguel Carceller ([PR#76](https://github.com/key4hep/k4Reco/pull/76))
+  - Fix CLD reconstruction tests by using `--overlay Skip` instead of deleting Python statements, which left empty `if` blocks and caused an `IndentationError` after https://github.com/key4hep/CLDConfig/pull/98.
+
+* 2026-10-27 Giovanni Marchiori ([PR#75](https://github.com/key4hep/k4Reco/pull/75))
+  - This PR fixes a crash in GaudiTrkUtils for detectors with trackers with detector ID > 20 (assumption that was valid for LCIO for ILC detectors but for instance not for the Si wrapper of ALLEGRO and IDEA)
+
+* 2026-10-27 Jackson Carl Burzynski ([PR#74](https://github.com/key4hep/k4Reco/pull/74))
+  Store the time resolution as the hit time error in DDPlanarDigi
+
+* 2026-10-21 Federico Meloni ([PR#73](https://github.com/key4hep/k4Reco/pull/73))
+  - Add the data folder and md5 files to download the MAIA calorimeter threshold files for the CaloHitSelector (added in https://github.com/key4hep/k4Reco/pull/71) algorithm
+
 # v00.05.00
 
 * 2026-10-14 Federico Meloni ([PR#71](https://github.com/Key4hep/k4Reco/pull/71))
